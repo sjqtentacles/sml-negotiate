@@ -120,9 +120,11 @@ struct
                  ("en, en-US;q=0", ["en-US", "en-GB"], "SOME en-GB")
 
       val () = section "empty and absent headers (RFC 9110 12.5.3)"
-      val () = enc "empty Accept-Encoding -> identity"
-                 ("", ["gzip", "identity"], "SOME identity")
-      val () = enc "empty Accept-Encoding, no identity offered" (" ", ["gzip"], "NONE")
+      val () = enc "acceptEncoding takes a blank header as absent"
+                 (" ", ["gzip", "identity"], "SOME gzip")
+      val () = enc "list of empty elements -> identity"
+                 (",", ["gzip", "identity"], "SOME identity")
+      val () = encOpt "present but blank, no identity offered" (SOME " ", ["gzip"], "NONE")
       val () = encOpt "absent Accept-Encoding -> first offer"
                  (NONE, ["gzip", "identity"], "SOME gzip")
       val () = encOpt "absent Accept-Encoding, no offers" (NONE, [], "NONE")

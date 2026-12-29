@@ -137,8 +137,8 @@ struct
     else if accepted = "*" then SOME 0
     else NONE
 
-  (* An empty field value lists no codings, so only identity is left. *)
-  fun acceptEncoding { header, offers } =
+  (* A field value that lists no codings leaves only identity. *)
+  fun presentEncoding { header, offers } =
     let
       val entries = parse header
     in
@@ -154,7 +154,12 @@ struct
 
   fun acceptEncodingOpt { header = NONE, offers } = firstOffer offers
     | acceptEncodingOpt { header = SOME h, offers } =
-        acceptEncoding { header = h, offers = offers }
+        presentEncoding { header = h, offers = offers }
+
+  (* a plain string cannot say "absent", so a blank one means that *)
+  fun acceptEncoding { header, offers } =
+    acceptEncodingOpt { header = if trim header = "" then NONE else SOME header
+                      , offers = offers }
 
   (* language: accepted prefix matches offer ("en" matches "en-us"); the
      longest matching range wins, and "*" ranks below every other range *)

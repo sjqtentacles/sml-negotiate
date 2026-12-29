@@ -32,11 +32,12 @@ sig
      preference (first offer). *)
   val acceptMedia : { header : string, offers : string list } -> string option
   (* Accept-Encoding: supports "*" (codings not listed explicitly); "identity"
-     is implicitly acceptable unless disabled with q=0. An empty header means
-     the client wants no content coding, so only "identity" can be chosen. *)
+     is implicitly acceptable unless disabled with q=0. An empty
+     header is taken as absent: no preference (first offer). *)
   val acceptEncoding : { header : string, offers : string list } -> string option
-  (* The same, for a header that may be absent: NONE is no preference (first
-     offer), which RFC 9110 12.5.3 distinguishes from an empty value. *)
+  (* The same, telling an absent header from an empty one (RFC 9110 12.5.3):
+     NONE is no preference (first offer); SOME "" means the client wants no
+     content coding, so only "identity" can be chosen. *)
   val acceptEncodingOpt :
     { header : string option, offers : string list } -> string option
   (* Accept-Language: RFC 4647 basic prefix matching ("en" matches "en-US");

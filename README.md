@@ -19,18 +19,18 @@ Vendors [`sml-http`](https://github.com/sjqtentacles/sml-http).
   ties broken by the server's offer order (stable).
 - **`acceptMedia`**: media types with `*/*` and `type/*` wildcards.
 - **`acceptEncoding`**: with `*` and the implicit `identity` rule (acceptable
-  unless explicitly `q=0`). `acceptEncodingOpt` takes a header that may be absent.
+  unless explicitly `q=0`). `acceptEncodingOpt` tells an absent header from an empty one.
 - **`acceptLanguage`**: RFC 4647 basic prefix matching (`en` matches `en-US`).
 
 When several entries cover an offer, the `accept*` functions use the `q` of the
 most specific one (`text/html` over `text/*` over `*/*`; longest language range;
 `*` last), so `text/html;q=0, */*` excludes `text/html`.
 
-`q=0` excludes a candidate. An empty `Accept` or `Accept-Language` means "no
-preference" and yields the server's first offer. An empty `Accept-Encoding`
-means the client wants no content coding, so only `identity` can be chosen; for
-a request without that header, pass `NONE` to `acceptEncodingOpt`, which yields
-the first offer.
+`q=0` excludes a candidate. An empty header means "no preference" and yields the
+server's first offer. For `Accept-Encoding`, RFC 9110 12.5.3 gives that meaning
+only to an absent header, while an empty one asks for no content coding:
+`acceptEncodingOpt` makes the difference, with `NONE` yielding the first offer
+and `SOME ""` allowing only `identity`.
 
 ## API sketch
 
@@ -95,7 +95,7 @@ make test-poly   # Poly/ML
 make all-tests   # both
 ```
 
-**44 deterministic checks** against RFC 9110 examples, green under both
+**45 deterministic checks** against RFC 9110 examples, green under both
 compilers.
 
 ## Installation
@@ -117,7 +117,7 @@ lib/github.com/sjqtentacles/
     negotiate.{sig,sml}  Accept / Accept-Encoding / Accept-Language q-value negotiation
     sources.mlb sml-negotiate.mlb
   sml-http/ sml-uri/     vendored dependencies (committed)
-test/                    Harness suite (44 checks)
+test/                    Harness suite (45 checks)
 ```
 
 ## License
