@@ -13,16 +13,24 @@ Vendors [`sml-http`](https://github.com/sjqtentacles/sml-http).
 ## Features
 
 - **`parse`**: a comma-separated weighted list into `{ value, q }` entries
-  (whitespace-tolerant, missing `q` defaults to 1.0, clamped to `[0,1]`).
+  (whitespace-tolerant, missing `q` defaults to 1.0, clamped to `[0,1]`;
+  quoted parameter values may contain commas and semicolons).
 - **`best`**: generic highest-q selection with a custom `matches` predicate;
   ties broken by the server's offer order (stable).
 - **`acceptMedia`**: media types with `*/*` and `type/*` wildcards.
 - **`acceptEncoding`**: with `*` and the implicit `identity` rule (acceptable
-  unless explicitly `q=0`).
+  unless explicitly `q=0`). `acceptEncodingOpt` tells an absent header from an empty one.
 - **`acceptLanguage`**: RFC 4647 basic prefix matching (`en` matches `en-US`).
 
+When several entries cover an offer, the `accept*` functions use the `q` of the
+most specific one (`text/html` over `text/*` over `*/*`; longest language range;
+`*` last), so `text/html;q=0, */*` excludes `text/html`.
+
 `q=0` excludes a candidate. An empty header means "no preference" and yields the
-server's first offer.
+server's first offer. For `Accept-Encoding`, RFC 9110 12.5.3 gives that meaning
+only to an absent header, while an empty one asks for no content coding:
+`acceptEncodingOpt` makes the difference, with `NONE` yielding the first offer
+and `SOME ""` allowing only `identity`.
 
 ## API sketch
 
@@ -33,6 +41,8 @@ val best  : { matches : string * string -> bool }
             -> entry list -> string list -> string option
 val acceptMedia    : { header : string, offers : string list } -> string option
 val acceptEncoding : { header : string, offers : string list } -> string option
+val acceptEncodingOpt :
+      { header : string option, offers : string list } -> string option
 val acceptLanguage : { header : string, offers : string list } -> string option
 ```
 
@@ -85,7 +95,7 @@ make test-poly   # Poly/ML
 make all-tests   # both
 ```
 
-**19 deterministic checks** against RFC 9110 examples, green under both
+**45 deterministic checks** against RFC 9110 examples, green under both
 compilers.
 
 ## Installation
@@ -107,7 +117,7 @@ lib/github.com/sjqtentacles/
     negotiate.{sig,sml}  Accept / Accept-Encoding / Accept-Language q-value negotiation
     sources.mlb sml-negotiate.mlb
   sml-http/ sml-uri/     vendored dependencies (committed)
-test/                    Harness suite (19 checks)
+test/                    Harness suite (45 checks)
 ```
 
 ## License
